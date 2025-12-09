@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Evaluation System</title>
+
+<style>
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+.scroll-indicator {
+    background: #fff3cd;
+    color: #856404;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 2px solid #ffc107;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    transition: opacity 0.3s;
+}
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .login-section, .main-section {
+            display: none;
+        }
+
+        .login-section.active, .main-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .classroom-info {
+            background: linear-gradient(135deg, #e7f3ff 0%, #f0e7ff 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #d0e0ff;
+        }
+
+        .classroom-info h3 {
+            color: #0056b3;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .classroom-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-change {
+            background: #6c757d;
+            padding: 10px 20px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .btn-change:hover {
+            background: #545b62;
+        }
+
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #28a745;
+            animation: slideIn 0.3s ease;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Desktop Table Layout */
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 14px;
+        }
+
+        .students-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .students-table th {
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+            border-right: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .students-table th:last-child {
+            border-right: none;
+        }
+
+        .students-table tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+            transition: background-color 0.2s;
+        }
+
+        .students-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .students-table tbody tr.evaluated {
+            background-color: #f0f8f4;
+        }
+
+        .students-table td {
+            padding: 12px 10px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .students-table td:last-child {
+            border-right: none;
+        }
+
+        .students-table input[type="number"],
+        .students-table input[type="date"],
+        .students-table input[type="text"],
+        .students-table select {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            min-width: 80px;
+        }
+
+        .students-table input[type="number"] {
+            text-align: center;
+        }
+
+        .students-table input[type="radio"] {
+            width: auto;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+
+        .attendance-cell {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attendance-cell label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .total-cell {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .action-cell {
+            text-align: center;
+        }
+
+        .btn-save-small {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-save-small:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .btn-save-small.saved {
+            background: #6c757d;
+        }
+
+        .student-name-cell {
+            font-weight: 600;
+            color: #333;
+            min-width: 150px;
+        }
+
+        .disabled-row {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* Mobile Card Layout */
+        .cards-container {
+            display: none;
+        }
+
+        .student-card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .student-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .student-card.evaluated {
+            border: 2px solid #28a745;
+            background-color: #f0f8f4;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .attendance-section {
+            margin-bottom: 20px;
+        }
+
+        .attendance-toggle {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .attendance-toggle label {
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .marks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .marks-input {
+            position: relative;
+        }
+
+        .marks-input input {
+            padding-right: 40px;
+        }
+
+        .max-marks {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .total-display {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-save {
+            background: #28a745;
+        }
+
+        .btn-save:hover {
+            background: #218838;
+        }
+
+        .disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Responsive breakpoint - Desktop shows table, mobile shows cards */
+        @media (min-width: 769px) {
+            .table-container {
+                display: block;
+            }
+            .cards-container {
+                display: none;
+            }
+            .btn {
+                width: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .table-container {
+                display: none;
+            }
+            .cards-container {
+                display: block;
+            }
+            
+            .classroom-info {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .btn-change {
+                width: 100%;
+            }
+
+            .student-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .marks-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+.table-container {
+    position: relative;
+    max-height: calc(100vh - 350px);
+    overflow: auto;
+}
+
+.table-container::-webkit-scrollbar {
+    height: 12px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    position: sticky;
+    bottom: 0;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 6px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Student Evaluation System</h1>
+            <p>Attendance & Assessment Management</p>
+        </div>
+
+        <div class="content">
+            <!-- Login Section -->
+            <div class="login-section active" id="loginSection">
+                <h2 style="margin-bottom: 20px; color: #333;">Trainer Login</h2>
+                <div class="form-group">
+                    <label for="trainerId">Trainer ID</label>
+                    <input type="text" id="trainerId" placeholder="Enter your Trainer ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="trainerName">Trainer Name</label>
+                    <input type="text" id="trainerName" placeholder="Enter your name" required>
+                </div>
+                <button class="btn" onclick="app.login()">Proceed to Classroom Selection</button>
+            </div>
+
+            <!-- Main Section -->
+            <div class="main-section" id="mainSection">
+                <div class="success-message" id="successMessage">
+                    ✓ Student data saved successfully!
+                </div>
+
+                <div class="classroom-info">
+                    <div>
+                        <h3 id="dayOrderDisplay">Select a Department</h3>
+                        <p style="margin-top: 5px; color: #666;">Trainer: <span id="trainerDisplay"></span></p>
+                    </div>
+                    <button class="btn btn-change" onclick="app.changeDepartment()">Change Department</button>
+                </div>
+
+                <div class="form-group">
+                    <label for="departmentSelect">Select Department</label>
+                    <select id="departmentSelect" onchange="app.onDepartmentChange()">
+                        <option value="">-- Choose Department --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="categorySelect">Select Category</label>
+                    <select id="categorySelect" onchange="app.onCategoryChange()" disabled>
+                        <option value="">-- Choose Department First --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dayOrderSelect">Select Day Order</label>
+                    <select id="dayOrderSelect" onchange="app.loadStudents()" disabled>
+                        <option value="">-- Choose Category First --</option>
+                    </select>
+                </div>
+
+                <div class="progress-container" style="display: none;" id="progressContainer">
+                    <div class="progress-info">
+                        <span>Evaluation Progress</span>
+                        <span id="progressText">0 of 0 completed</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <!-- Mobile View Container -->
+                <div id="mobileContainer" class="mobile-view"></div>
+
+                <!-- Desktop/Table View Container -->
+                <div id="desktopContainer" class="desktop-view"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        // ===================================
+        // SUPABASE CONFIGURATION
+        // ===================================
+        const SUPABASE_URL = 'https://joevkvqxxatzkbtrmtfo.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvZXZrdnF4eGF0emtidHJtdGZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNTM0NTQsImV4cCI6MjA4MDgyOTQ1NH0.0zs3sfgFdm_jkURIVJEfN0uAKrqNeO6cg6s9KrjM-bA';
+
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Main Application
+        const app = (() => {
+            // Configuration
+            const CONFIG = {
+                MAX_MARKS_PER_CATEGORY: 10,
+                TOTAL_MAX_MARKS: 40,
+                MOBILE_BREAKPOINT: 768
+            };
+
+            // State
+            const state = {
+                trainerInfo: {},
+                students: [],
+                currentDepartment: '',
+                currentCategory: '',
+                currentDayOrder: '',
+                evaluatedCount: 0,
+                isMobileView: window.innerWidth <= CONFIG.MOBILE_BREAKPOINT
+            };
+
+            // DOM Elements Cache
+            const elements = {
+                loginSection: null,
+                mainSection: null,
+                departmentSelect: null,
+                categorySelect: null,
+                dayOrderSelect: null,
+                mobileContainer: null,
+                desktopContainer: null,
+                progressContainer: null,
+                progressBar: null,
+                progressText: null,
+                successMessage: null,
+                dayOrderDisplay: null,
+                trainerDisplay: null,
+                trainerId: null,
+                trainerName: null
+            };
+
+            // Initialize DOM references
+            function initElements() {
+                elements.loginSection = document.getElementById('loginSection');
+                elements.mainSection = document.getElementById('mainSection');
+                elements.departmentSelect = document.getElementById('departmentSelect');
+                elements.categorySelect = document.getElementById('categorySelect');
+                elements.dayOrderSelect = document.getElementById('dayOrderSelect');
+                elements.mobileContainer = document.getElementById('mobileContainer');
+                elements.desktopContainer = document.getElementById('desktopContainer');
+                elements.progressContainer = document.getElementById('progressContainer');
+                elements.progressBar = document.getElementById('progressBar');
+                elements.progressText = document.getElementById('progressText');
+                elements.successMessage = document.getElementById('successMessage');
+                elements.dayOrderDisplay = document.getElementById('dayOrderDisplay');
+                elements.trainerDisplay = document.getElementById('trainerDisplay');
+                elements.trainerId = document.getElementById('trainerId');
+                elements.trainerName = document.getElementById('trainerName');
+            }
+
+            // Utility Functions
+            const utils = {
+                showLoading: (container, message = 'Loading') => {
+                    container.innerHTML = `<div class="loading">${message}</div>`;
+                },
+
+                showEmptyState: (container) => {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <h3>No students found</h3>
+                            <p>There are no students in this department.</p>
+                        </div>
+                    `;
+                },
+
+                showSuccess: (message) => {
+                    elements.successMessage.textContent = `✓ ${message}`;
+                    elements.successMessage.classList.add('show');
+                    setTimeout(() => elements.successMessage.classList.remove('show'), 3000);
+                },
+
+                getCurrentDate: () => new Date().toISOString().split('T')[0],
+
+                clampValue: (value, max) => {
+                    const num = parseInt(value) || 0;
+                    return Math.min(Math.max(num, 0), max);
+                }
+            };
+
+            // Supabase API Functions
+            const api = {
+                async getDepartments() {
+                    try {
+                        // Fetch all rows without pagination limit
+                        let allData = [];
+                        let from = 0;
+                        const batchSize = 1000;
+                        let hasMore = true;
+
+                        while (hasMore) {
+                            const { data, error } = await supabase
+                                .from('evaluations')
+                                .select('department')
+                                .not('department', 'is', null)
+                                .range(from, from + batchSize - 1);
+
+                            if (error) throw error;
+
+                            if (data && data.length > 0) {
+                                allData = allData.concat(data);
+                                from += batchSize;
+                                hasMore = data.length === batchSize;
+                            } else {
+                                hasMore = false;
+                            }
+                        }
+
+                        // Get unique departments and sort them
+                        const departments = [...new Set(allData.map(item => item.department))].filter(Boolean).sort();
+                        console.log('Total rows fetched:', allData.length);
+                        console.log('Total unique departments found:', departments.length);
+                        return departments;
+                    } catch (error) {
+                        console.error('Error loading departments:', error);
+                        throw error;
+                    }
+                },
+
+                async getCategories(department) {
+                    try {
+                        // Fetch all rows without pagination limit
+                        let allData = [];
+                        let from = 0;
+                        const batchSize = 1000;
+                        let hasMore = true;
+
+                        while (hasMore) {
+                            const { data, error } = await supabase
+                                .from('evaluations')
+                                .select('category')
+                                .eq('department', department)
+                                .not('category', 'is', null)
+                                .range(from, from + batchSize - 1);
+
+                            if (error) throw error;
+
+                            if (data && data.length > 0) {
+                                allData = allData.concat(data);
+                                from += batchSize;
+                                hasMore = data.length === batchSize;
+                            } else {
+                                hasMore = false;
+                            }
+                        }
+
+                        const categories = [...new Set(allData.map(item => item.category))].filter(Boolean).sort();
+                        console.log('Total categories found:', categories.length);
+                        return categories;
+                    } catch (error) {
+                        console.error('Error loading categories:', error);
+                        throw error;
+                    }
+                },
+
+                async getDayOrders(department, category) {
+                    try {
+                        // Fetch all rows without pagination limit
+                        let allData = [];
+                        let from = 0;
+                        const batchSize = 1000;
+                        let hasMore = true;
+
+                        while (hasMore) {
+                            const { data, error } = await supabase
+                                .from('evaluations')
+                                .select('day_order')
+                                .eq('department', department)
+                                .eq('category', category)
+                                .not('day_order', 'is', null)
+                                .range(from, from + batchSize - 1);
+
+                            if (error) throw error;
+
+                            if (data && data.length > 0) {
+                                allData = allData.concat(data);
+                                from += batchSize;
+                                hasMore = data.length === batchSize;
+                            } else {
+                                hasMore = false;
+                            }
+                        }
+
+                        const dayOrders = [...new Set(allData.map(item => item.day_order))].filter(Boolean).sort();
+                        console.log('Total day orders found:', dayOrders.length);
+                        return dayOrders;
+                    } catch (error) {
+                        console.error('Error loading day orders:', error);
+                        throw error;
+                    }
+                },
+
+                async getStudents(department, category, dayOrder) {
+                    try {
+                        const { data, error } = await supabase
+                            .from('evaluations')
+                            .select('*')
+                            .eq('department', department)
+                            .eq('category', category)
+                            .eq('day_order', dayOrder)
+                            .order('student_name');
+
+                        if (error) throw error;
+
+                        // Transform data to match expected format
+                        const students = data.map(row => ({
+                            name: row.student_name,
+                            regNo: row.reg_no,
+                            department: row.department,
+                            category: row.category,
+                            dayOrder: row.day_order,
+                            evaluated: row.attendance ? true : false,
+                            existingData: row
+                        }));
+
+                        return students;
+                    } catch (error) {
+                        console.error('Error loading students:', error);
+                        throw error;
+                    }
+                },
+
+                async saveStudent(data) {
+                    try {
+                        // Check if record already exists by reg_no and department
+                        const { data: existing, error: selectError } = await supabase
+                            .from('evaluations')
+                            .select('id')
+                            .eq('reg_no', data.regNo)
+                            .eq('department', data.department)
+                            .maybeSingle();
+
+                        const payload = {
+                            student_name: data.studentName,
+                            reg_no: data.regNo,
+                            department: data.department,
+                            day_order: data.dayOrder,
+                            category: data.category,
+                            attendance: data.attendance,
+                            creativity: data.creativity === '-' ? null : data.creativity,
+                            body_language: data.bodyLanguage === '-' ? null : data.bodyLanguage,
+                            confidence: data.confidence === '-' ? null : data.confidence,
+                            communication: data.communication === '-' ? null : data.communication,
+                            total: data.total === '-' ? null : data.total,
+                            date_of_evaluation: data.dateOfEvaluation,
+                            evaluated_by: data.evaluatedBy,
+                            trainer_id: data.trainerId,
+                            remarks: data.remarks,
+				status: data.status === '-' ? null : data.status
+                        };
+
+                        let result;
+                        if (existing) {
+                            // Update existing record
+                            result = await supabase
+                                .from('evaluations')
+                                .update(payload)
+                                .eq('id', existing.id);
+                        } else {
+                            // Insert new record
+                            result = await supabase
+                                .from('evaluations')
+                                .insert([payload]);
+                        }
+
+                        if (result.error) throw result.error;
+
+                        return true;
+                    } catch (error) {
+                        console.error('Error saving data:', error);
+                        throw error;
+                    }
+                }
+            };
+
+            // UI Rendering Functions
+            const ui = {
+                populateDepartments(departments) {
+                    elements.departmentSelect.innerHTML = '<option value="">-- Choose Department --</option>';
+                    departments.forEach(dept => {
+                        const option = document.createElement('option');
+                        option.value = dept;
+                        option.textContent = dept;
+                        elements.departmentSelect.appendChild(option);
+                    });
+                },
+
+                populateCategories(categories) {
+                    elements.categorySelect.innerHTML = '<option value="">-- Choose Category --</option>';
+                    categories.forEach(cat => {
+                        const option = document.createElement('option');
+                        option.value = cat;
+                        option.textContent = cat;
+                        elements.categorySelect.appendChild(option);
+                    });
+                },
+
+                populateDayOrders(dayOrders) {
+                    elements.dayOrderSelect.innerHTML = '<option value="">-- Choose Day Order --</option>';
+                    dayOrders.forEach(dayOrder => {
+                        const option = document.createElement('option');
+                        option.value = dayOrder;
+                        option.textContent = dayOrder;
+                        elements.dayOrderSelect.appendChild(option);
+                    });
+                },
+
+                updateProgress() {
+                    const progress = state.students.length > 0 
+                        ? (state.evaluatedCount / state.students.length) * 100 
+                        : 0;
+                    elements.progressBar.style.width = `${progress}%`;
+                    elements.progressText.textContent = `${state.evaluatedCount} of ${state.students.length} completed`;
+                },
+
+                renderStudents() {
+                    if (state.students.length === 0) {
+                        utils.showEmptyState(elements.mobileContainer);
+                        utils.showEmptyState(elements.desktopContainer);
+                        elements.progressContainer.style.display = 'none';
+                        return;
+                    }
+
+                    elements.progressContainer.style.display = 'block';
+                    
+                    if (state.isMobileView) {
+                        this.renderMobileView();
+                    } else {
+                        this.renderDesktopView();
+                    }
+                },
+
+                renderMobileView() {
+                    elements.desktopContainer.innerHTML = '';
+                    elements.desktopContainer.style.display = 'none';
+                    elements.mobileContainer.style.display = 'block';
+                    elements.mobileContainer.innerHTML = '';
+
+                    state.students.forEach((student, index) => {
+                        const card = this.createMobileCard(student, index);
+                        elements.mobileContainer.appendChild(card);
+                    });
+                },
+
+                createMobileCard(student, index) {
+                    const existing = student.existingData;
+                    const card = document.createElement('div');
+                    card.className = `student-card${student.evaluated ? ' evaluated' : ''}`;
+                    
+                    // Pre-fill values if data exists
+                    const isPresent = !existing || existing.attendance === 'Present';
+                    const creativity = Number(existing?.creativity) || 0;
+			const bodyLanguage = Number(existing?.body_language) || 0;
+			const confidence = Number(existing?.confidence) || 0;
+			const communication = Number(existing?.communication) || 0;
+			const total = existing ? (creativity + bodyLanguage + confidence + communication) : 0;
+                    const evalDate = existing?.date_of_evaluation || utils.getCurrentDate();
+                    const remarks = existing?.remarks || '';
+                    
+                    card.innerHTML = `
+                        <div class="student-info">
+                            ${this.createInfoItem('Student Name', student.name)}
+                            ${this.createInfoItem('Reg No', student.regNo)}
+                            ${this.createInfoItem('Department', student.department)}
+                            ${this.createInfoItem('Category', student.category)}
+                        </div>
+
+                        ${this.createAttendanceSection(index, isPresent)}
+                        
+                        <div id="marksSection_${index}" class="${!isPresent ? 'disabled' : ''}">
+                            ${this.createMarksGrid(index, creativity, bodyLanguage, confidence, communication)}
+                            
+                            <div class="total-display" id="total_${index}">Total: ${total}/40</div>
+
+                            <div class="form-group">
+                                <label>Date of Evaluation</label>
+                                <input type="date" id="evalDate_${index}" value="${evalDate}">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Remarks</label>
+                                <input type="text" id="remarks_${index}" placeholder="Enter any remarks" value="${remarks}">
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-save" onclick="app.saveStudent(${index})">
+                                ${student.evaluated ? '✓ Update' : 'Save'} Record
+                            </button>
+                        </div>
+                    `;
+                    return card;
+                },
+
+                createInfoItem(label, value) {
+                    return `
+                        <div class="info-item">
+                            <span class="info-label">${label}</span>
+                            <span class="info-value">${value}</span>
+                        </div>
+                    `;
+                },
+
+                createAttendanceSection(index, isPresent = true) {
+                    return `
+                        <div class="attendance-section">
+                            <label style="font-weight: 600; margin-bottom: 10px;">Attendance</label>
+                            <div class="attendance-toggle">
+                                <input type="radio" name="attendance_${index}" id="present_${index}" value="present" ${isPresent ? 'checked' : ''} onchange="app.toggleMarks(${index})">
+                                <label for="present_${index}">Present</label>
+                                <input type="radio" name="attendance_${index}" id="absent_${index}" value="absent" ${!isPresent ? 'checked' : ''} onchange="app.toggleMarks(${index})">
+                                <label for="absent_${index}">Absent</label>
+                            </div>
+                        </div>
+                    `;
+                },
+
+                createMarksGrid(index, creativity = 0, bodyLanguage = 0, confidence = 0, communication = 0) {
+                    const categories = [
+                        { id: 'creativity', label: 'Creativity', value: creativity },
+                        { id: 'bodyLanguage', label: 'Body Language & Eye Contact', value: bodyLanguage },
+                        { id: 'confidence', label: 'Confidence', value: confidence },
+                        { id: 'communication', label: 'Communication', value: communication }
+                    ];
+
+                    return `
+                        <div class="marks-grid">
+                            ${categories.map(cat => `
+                                <div class="form-group">
+                                    <label>${cat.label}</label>
+                                    <div class="marks-input">
+                                        <input type="number" id="${cat.id}_${index}" min="0" max="10" value="${cat.value}" oninput="app.calculateTotal(${index})">
+                                        <span class="max-marks">/10</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                },
+
+                renderDesktopView() {
+                    elements.mobileContainer.innerHTML = '';
+                    elements.mobileContainer.style.display = 'none';
+                    elements.desktopContainer.style.display = 'block';
+
+                    const tableHTML = `
+                        <div class="table-container">
+                            <table class="students-table">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Student Name</th>
+                                        <th>Reg No</th>
+                                        <th>Attendance</th>
+                                        <th>Creativity<br>/10</th>
+                                        <th>Body Language<br>/10</th>
+                                        <th>Confidence<br>/10</th>
+                                        <th>Communication<br>/10</th>
+                                        <th>Total<br>/40</th>
+                                        <th>Date</th>
+                                        <th>Remarks</th>
+					<th>Status</th> 
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${state.students.map((student, index) => this.createTableRow(student, index)).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+
+                    elements.desktopContainer.innerHTML = tableHTML;
+                },
+
+                createTableRow(student, index) {
+                    const existing = student.existingData;
+                    const isPresent = !existing || existing.attendance === 'Present';
+                    const creativity = Number(existing?.creativity) || 0;
+			const bodyLanguage = Number(existing?.body_language) || 0;
+			const confidence = Number(existing?.confidence) || 0;
+			const communication = Number(existing?.communication) || 0;
+			const total = existing ? (creativity + bodyLanguage + confidence + communication) : 0;
+                    const evalDate = existing?.date_of_evaluation || utils.getCurrentDate();
+                    const remarks = existing?.remarks || '';
+			const status = existing?.status || '';
+                    
+                    return `
+                        <tr class="${student.evaluated ? 'evaluated' : ''}">
+                            <td>${index + 1}</td>
+                            <td class="student-name-cell">${student.name}</td>
+                            <td>${student.regNo}</td>
+                            <td>
+                                <div class="attendance-cell">
+                                    <label>
+                                        <input type="radio" name="attendance_${index}" id="present_${index}" value="present" ${isPresent ? 'checked' : ''} onchange="app.toggleMarks(${index})">
+                                        Present
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="attendance_${index}" id="absent_${index}" value="absent" ${!isPresent ? 'checked' : ''} onchange="app.toggleMarks(${index})">
+                                        Absent
+                                    </label>
+                                </div>
+                            </td>
+                            <td><input type="number" id="creativity_${index}" min="0" max="10" value="${creativity}" oninput="app.calculateTotal(${index})" ${!isPresent ? 'disabled' : ''}></td>
+                            <td><input type="number" id="bodyLanguage_${index}" min="0" max="10" value="${bodyLanguage}" oninput="app.calculateTotal(${index})" ${!isPresent ? 'disabled' : ''}></td>
+                            <td><input type="number" id="confidence_${index}" min="0" max="10" value="${confidence}" oninput="app.calculateTotal(${index})" ${!isPresent ? 'disabled' : ''}></td>
+                            <td><input type="number" id="communication_${index}" min="0" max="10" value="${communication}" oninput="app.calculateTotal(${index})" ${!isPresent ? 'disabled' : ''}></td>
+                            <td class="total-cell" id="total_${index}">${total}</td>
+				<td><input type="date" id="evalDate_${index}" value="${evalDate}"></td>
+				<td><input type="text" id="remarks_${index}" placeholder="Remarks" value="${remarks}" ${!isPresent ? 'disabled' : ''}></td>
+				<td>
+   					 <select id="status_${index}" ${!isPresent ? 'disabled' : ''}>
+    					    <option value="">-- Select --</option>
+     						  <option value="Incomplete" ${status === 'Incomplete' ? 'selected' : ''}>Incomplete</option>
+     						   <option value="Complete" ${status === 'Complete' ? 'selected' : ''}>Complete</option>
+    							    <option value="Redo" ${status === 'Redo' ? 'selected' : ''}>Redo</option>
+   						 </select>
+				</td>
+			<td class="action-cell">
+                                <button class="btn-save-small ${student.evaluated ? 'saved' : ''}" onclick="app.saveStudent(${index})">
+                                    ${student.evaluated ? '✓ Saved' : 'Save'}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            };
+
+            // Main Application Methods
+            function login() {
+                const trainerId = elements.trainerId.value.trim();
+                const trainerName = elements.trainerName.value.trim();
+
+                if (!trainerId || !trainerName) {
+                    alert('Please enter both Trainer ID and Name');
+                    return;
+                }
+
+                state.trainerInfo = { id: trainerId, name: trainerName };
+                elements.trainerDisplay.textContent = trainerName;
+                elements.loginSection.classList.remove('active');
+                elements.mainSection.classList.add('active');
+                
+                loadDayOrders();
+            }
+
+            async function loadDayOrders() {
+                elements.departmentSelect.innerHTML = '<option value="">Loading departments...</option>';
+                try {
+                    const departments = await api.getDepartments();
+                    if (departments.length === 0) {
+                        elements.departmentSelect.innerHTML = '<option value="">No departments found - Add data to Supabase first</option>';
+                        return;
+                    }
+                    ui.populateDepartments(departments);
+                } catch (error) {
+                    console.error('Error:', error);
+                    elements.departmentSelect.innerHTML = '<option value="">Error loading departments</option>';
+                    alert('Unable to load departments. Check console for details.');
+                }
+            }
+
+            async function onDepartmentChange() {
+                const department = elements.departmentSelect.value;
+                
+                // Reset category and day order
+                elements.categorySelect.innerHTML = '<option value="">-- Choose Category --</option>';
+                elements.dayOrderSelect.innerHTML = '<option value="">-- Choose Category First --</option>';
+                elements.dayOrderSelect.disabled = true;
+                
+                if (!department) {
+                    elements.categorySelect.disabled = true;
+                    elements.categorySelect.innerHTML = '<option value="">-- Choose Department First --</option>';
+                    resetView();
+                    return;
+                }
+
+                state.currentDepartment = department;
+                elements.categorySelect.innerHTML = '<option value="">Loading categories...</option>';
+                elements.categorySelect.disabled = false;
+                
+                try {
+                    const categories = await api.getCategories(department);
+                    ui.populateCategories(categories);
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Unable to load categories.');
+                }
+            }
+
+            async function onCategoryChange() {
+                const category = elements.categorySelect.value;
+                
+                // Reset day order
+                elements.dayOrderSelect.innerHTML = '<option value="">-- Choose Day Order --</option>';
+                
+                if (!category) {
+                    elements.dayOrderSelect.disabled = true;
+                    elements.dayOrderSelect.innerHTML = '<option value="">-- Choose Category First --</option>';
+                    resetView();
+                    return;
+                }
+
+                state.currentCategory = category;
+                elements.dayOrderSelect.innerHTML = '<option value="">Loading day orders...</option>';
+                elements.dayOrderSelect.disabled = false;
+                
+                try {
+                    const dayOrders = await api.getDayOrders(state.currentDepartment, category);
+                    ui.populateDayOrders(dayOrders);
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Unable to load day orders.');
+                }
+            }
+
+            async function loadStudents() {
+                const dayOrder = elements.dayOrderSelect.value;
+                
+                if (!dayOrder) {
+                    resetView();
+                    return;
+                }
+
+                state.currentDayOrder = dayOrder;
+                elements.dayOrderDisplay.textContent = `Department: ${state.currentDepartment} | Category: ${state.currentCategory} | Day Order: ${dayOrder}`;
+                
+                utils.showLoading(elements.mobileContainer, 'Loading students');
+                utils.showLoading(elements.desktopContainer, 'Loading students');
+                
+                try {
+                    state.students = await api.getStudents(state.currentDepartment, state.currentCategory, dayOrder);
+                    state.evaluatedCount = state.students.filter(s => s.evaluated).length;
+                    ui.updateProgress();
+                    ui.renderStudents();
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Unable to load students. Check console for details.');
+                    resetView();
+                }
+            }
+
+            function toggleMarks(index) {
+                const isPresent = document.getElementById(`present_${index}`).checked;
+                const remarksInput = document.getElementById(`remarks_${index}`);
+                
+              function toggleMarks(index) {
+    const isPresent = document.getElementById(`present_${index}`).checked;
+    const remarksInput = document.getElementById(`remarks_${index}`);
+    const statusInput = document.getElementById(`status_${index}`);
+    
+    if (state.isMobileView) {
+        const marksSection = document.getElementById(`marksSection_${index}`);
+        marksSection.classList.toggle('disabled', !isPresent);
+        
+        if (!isPresent) {
+            remarksInput.value = 'Absent';
+            statusInput.value = '';
+        }
+    } else {
+        const categories = ['creativity', 'bodyLanguage', 'confidence', 'communication'];
+        
+        categories.forEach(cat => {
+            const input = document.getElementById(`${cat}_${index}`);
+            input.disabled = !isPresent;
+            if (!isPresent) input.value = 0;
+        });
+        
+        remarksInput.disabled = !isPresent;
+        statusInput.disabled = !isPresent;  // Add this line
+        remarksInput.value = isPresent ? '' : 'Absent';
+        if (!isPresent) statusInput.value = '';  // Add this line
+        calculateTotal(index);
+    }
+}
+            }
+
+            function calculateTotal(index) {
+                const categories = ['creativity', 'bodyLanguage', 'confidence', 'communication'];
+                let total = 0;
+
+               categories.forEach(cat => {
+    const input = document.getElementById(`${cat}_${index}`);
+    const value = utils.clampValue(input.value, CONFIG.MAX_MARKS_PER_CATEGORY);
+    input.value = value;
+    total += +value;  // ← The + operator converts to number
+});
+
+                total = Math.min(total, CONFIG.TOTAL_MAX_MARKS);
+                
+                const totalElement = document.getElementById(`total_${index}`);
+                totalElement.textContent = state.isMobileView ? `Total: ${total}/40` : total;
+            }
+
+            async function saveStudent(index) {
+                const isPresent = document.getElementById(`present_${index}`).checked;
+                const student = state.students[index];
+
+                const getValue = (id) => parseInt(document.getElementById(`${id}_${index}`).value) || 0;
+                
+                const marks = {
+                    creativity: getValue('creativity'),
+                    bodyLanguage: getValue('bodyLanguage'),
+                    confidence: getValue('confidence'),
+                    communication: getValue('communication')
+                };
+
+                const total = Object.values(marks).reduce((sum, val) => sum + Number(val), 0);
+
+const statusValue = document.getElementById(`status_${index}`).value;
+
+// Validate status if present
+if (isPresent && !statusValue) {
+    alert('Please select a Status before saving!');
+    return;
+	}
+
+
+                const data = {
+                    studentName: student.name,
+                    regNo: student.regNo,
+                    department: student.department || '-',
+                    dayOrder: student.dayOrder || state.currentDayOrder,
+                    category: student.category,
+                    attendance: isPresent ? 'Present' : 'Absent',
+                    creativity: isPresent ? marks.creativity : '-',
+                    bodyLanguage: isPresent ? marks.bodyLanguage : '-',
+                    confidence: isPresent ? marks.confidence : '-',
+                    communication: isPresent ? marks.communication : '-',
+                    total: isPresent ? total : '-',
+                    dateOfEvaluation: document.getElementById(`evalDate_${index}`).value,
+                    evaluatedBy: state.trainerInfo.name,
+                    trainerId: state.trainerInfo.id,
+                    remarks: document.getElementById(`remarks_${index}`).value || '-',
+		    status: statusValue || '-'
+                };
+
+                try {
+                    await api.saveStudent(data);
+                    
+                    if (!student.evaluated) {
+                        student.evaluated = true;
+                        state.evaluatedCount++;
+                        ui.updateProgress();
+                    }
+
+                    utils.showSuccess(`${data.studentName}'s record saved successfully!`);
+                    ui.renderStudents();
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error saving data: ' + error.message);
+                }
+            }
+
+            function changeDepartment() {
+                elements.departmentSelect.value = '';
+                elements.categorySelect.value = '';
+                elements.dayOrderSelect.value = '';
+                elements.categorySelect.disabled = true;
+                elements.dayOrderSelect.disabled = true;
+                elements.categorySelect.innerHTML = '<option value="">-- Choose Department First --</option>';
+                elements.dayOrderSelect.innerHTML = '<option value="">-- Choose Category First --</option>';
+                resetView();
+                loadDayOrders();
+            }
+
+            function resetView() {
+                elements.mobileContainer.innerHTML = '';
+                elements.desktopContainer.innerHTML = '';
+                elements.progressContainer.style.display = 'none';
+                elements.dayOrderDisplay.textContent = 'Select a Department';
+                state.currentDepartment = '';
+                state.currentCategory = '';
+                state.currentDayOrder = '';
+                state.students = [];
+                state.evaluatedCount = 0;
+                ui.updateProgress();
+            }
+
+            function handleResize() {
+                const wasMobile = state.isMobileView;
+                state.isMobileView = window.innerWidth <= CONFIG.MOBILE_BREAKPOINT;
+                
+                if (wasMobile !== state.isMobileView && state.students.length > 0) {
+                    ui.renderStudents();
+                }
+            }
+
+            // Initialize
+            function init() {
+                initElements();
+                window.addEventListener('resize', handleResize);
+            }
+
+            // Public API
+            return {
+                init,
+                login,
+                onDepartmentChange,
+                onCategoryChange,
+                loadStudents,
+                toggleMarks,
+                calculateTotal,
+                saveStudent,
+                changeDepartment
+            };
+        })();
+
+        // Initialize app when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
