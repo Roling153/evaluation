@@ -607,7 +607,7 @@
                         <h3 id="dayOrderDisplay">Select a Department</h3>
                         <p style="margin-top: 5px; color: #666;">Trainer: <span id="trainerDisplay"></span></p>
                     </div>
-                    <button class="btn btn-change" onclick="app.changeDepartment()">Reset Filter</button>
+                    <button class="btn btn-change" onclick="app.changeDepartment()">Change Department</button>
                 </div>
 
                 <div class="form-group">
@@ -917,8 +917,7 @@
                             date_of_evaluation: data.dateOfEvaluation,
                             evaluated_by: data.evaluatedBy,
                             trainer_id: data.trainerId,
-                            remarks: data.remarks,
-				status: data.status === '-' ? null : data.status
+                            remarks: data.remarks
                         };
 
                         let result;
@@ -1131,7 +1130,6 @@
                                         <th>Total<br>/40</th>
                                         <th>Date</th>
                                         <th>Remarks</th>
-					<th>Status</th> 
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -1155,7 +1153,6 @@
 			const total = existing ? (creativity + bodyLanguage + confidence + communication) : 0;
                     const evalDate = existing?.date_of_evaluation || utils.getCurrentDate();
                     const remarks = existing?.remarks || '';
-			const status = existing?.status || '';
                     
                     return `
                         <tr class="${student.evaluated ? 'evaluated' : ''}">
@@ -1179,17 +1176,9 @@
                             <td><input type="number" id="confidence_${index}" min="0" max="10" value="${confidence}" oninput="app.calculateTotal(${index})" ${!isPresent ? 'disabled' : ''}></td>
                             <td><input type="number" id="communication_${index}" min="0" max="10" value="${communication}" oninput="app.calculateTotal(${index})" ${!isPresent ? 'disabled' : ''}></td>
                             <td class="total-cell" id="total_${index}">${total}</td>
-				<td><input type="date" id="evalDate_${index}" value="${evalDate}"></td>
-				<td><input type="text" id="remarks_${index}" placeholder="Remarks" value="${remarks}" ${!isPresent ? 'disabled' : ''}></td>
-				<td>
-   					 <select id="status_${index}" ${!isPresent ? 'disabled' : ''}>
-    					    <option value="">-- Select --</option>
-     						  <option value="Incomplete" ${status === 'Incomplete' ? 'selected' : ''}>Incomplete</option>
-     						   <option value="Complete" ${status === 'Complete' ? 'selected' : ''}>Complete</option>
-    							    <option value="Redo" ${status === 'Redo' ? 'selected' : ''}>Redo</option>
-   						 </select>
-				</td>
-			<td class="action-cell">
+                            <td><input type="date" id="evalDate_${index}" value="${evalDate}"></td>
+                            <td><input type="text" id="remarks_${index}" placeholder="Remarks" value="${remarks}" ${!isPresent ? 'disabled' : ''}></td>
+                            <td class="action-cell">
                                 <button class="btn-save-small ${student.evaluated ? 'saved' : ''}" onclick="app.saveStudent(${index})">
                                     ${student.evaluated ? '✓ Saved' : 'Save'}
                                 </button>
@@ -1317,35 +1306,26 @@
                 const isPresent = document.getElementById(`present_${index}`).checked;
                 const remarksInput = document.getElementById(`remarks_${index}`);
                 
-              function toggleMarks(index) {
-    const isPresent = document.getElementById(`present_${index}`).checked;
-    const remarksInput = document.getElementById(`remarks_${index}`);
-    const statusInput = document.getElementById(`status_${index}`);
-    
-    if (state.isMobileView) {
-        const marksSection = document.getElementById(`marksSection_${index}`);
-        marksSection.classList.toggle('disabled', !isPresent);
-        
-        if (!isPresent) {
-            remarksInput.value = 'Absent';
-            statusInput.value = '';
-        }
-    } else {
-        const categories = ['creativity', 'bodyLanguage', 'confidence', 'communication'];
-        
-        categories.forEach(cat => {
-            const input = document.getElementById(`${cat}_${index}`);
-            input.disabled = !isPresent;
-            if (!isPresent) input.value = 0;
-        });
-        
-        remarksInput.disabled = !isPresent;
-        statusInput.disabled = !isPresent;  // Add this line
-        remarksInput.value = isPresent ? '' : 'Absent';
-        if (!isPresent) statusInput.value = '';  // Add this line
-        calculateTotal(index);
-    }
-}
+                if (state.isMobileView) {
+                    const marksSection = document.getElementById(`marksSection_${index}`);
+                    marksSection.classList.toggle('disabled', !isPresent);
+                    
+                    if (!isPresent) {
+                        remarksInput.value = 'Absent';
+                    }
+                } else {
+                    const categories = ['creativity', 'bodyLanguage', 'confidence', 'communication'];
+                    
+                    categories.forEach(cat => {
+                        const input = document.getElementById(`${cat}_${index}`);
+                        input.disabled = !isPresent;
+                        if (!isPresent) input.value = 0;
+                    });
+                    
+                    remarksInput.disabled = !isPresent;
+                    remarksInput.value = isPresent ? '' : 'Absent';
+                    calculateTotal(index);
+                }
             }
 
             function calculateTotal(index) {
@@ -1380,15 +1360,6 @@
 
                 const total = Object.values(marks).reduce((sum, val) => sum + Number(val), 0);
 
-const statusValue = document.getElementById(`status_${index}`).value;
-
-// Validate status if present
-if (isPresent && !statusValue) {
-    alert('Please select a Status before saving!');
-    return;
-	}
-
-
                 const data = {
                     studentName: student.name,
                     regNo: student.regNo,
@@ -1404,8 +1375,7 @@ if (isPresent && !statusValue) {
                     dateOfEvaluation: document.getElementById(`evalDate_${index}`).value,
                     evaluatedBy: state.trainerInfo.name,
                     trainerId: state.trainerInfo.id,
-                    remarks: document.getElementById(`remarks_${index}`).value || '-',
-		    status: statusValue || '-'
+                    remarks: document.getElementById(`remarks_${index}`).value || '-'
                 };
 
                 try {
@@ -1483,5 +1453,4 @@ if (isPresent && !statusValue) {
         document.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
-
 </html>
